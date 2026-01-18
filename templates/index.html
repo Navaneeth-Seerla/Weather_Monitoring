@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather App</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <header>Weather App</header>
+
+    <div class="weather-box">
+      <div class="input-container">
+        <input type="text" id="location" placeholder="Enter city name" />
+        <button onclick="getWeather()">Get Weather</button>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+
+    <script>
+      async function getWeather() {
+        const location = document.getElementById("location").value;
+        const resultDiv = document.getElementById("result");
+
+        if (location.trim() === "") {
+          resultDiv.innerHTML = "<p>Please enter a city name.</p>";
+          return;
+        }
+
+        try {
+          const response = await fetch(`/weather?city=${location}`);
+          const data = await response.json();
+
+          if (data.error) {
+            resultDiv.innerHTML = `<p>${data.error}</p>`;
+            return;
+          }
+
+          const { city, country, temp, condition, icon } = data;
+
+          resultDiv.innerHTML = `
+          <h2>${city}, ${country}</h2>
+          <img src="https:${icon}" alt="${condition}">
+          <p>Temperature: <strong>${temp}°C</strong></p>
+          <p>Condition: ${condition}</p>
+        `;
+        } catch (error) {
+          resultDiv.innerHTML = "<p>Error fetching weather.</p>";
+        }
+      }
+    </script>
+  </body>
+</html>
